@@ -46,7 +46,21 @@ class HomeScreen extends StatelessWidget {
             onPressed: onToggleTheme,
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
           ),
-          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
+            child: Center(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.asset(
+                  'assets/images/app_logo.png',
+                  width: 38,
+                  height: 38,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'شعار مدرستي اليمنية',
+                ),
+              ),
+            ),
+          ),
         ],
       ),
       body: SafeArea(
