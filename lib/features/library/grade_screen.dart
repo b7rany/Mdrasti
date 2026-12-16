@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../data/grade.dart';
+import 'subjects_screen.dart';
 
 class GradeScreen extends StatelessWidget {
   const GradeScreen({
@@ -30,7 +31,11 @@ class GradeScreen extends StatelessWidget {
           return Card(
             child: InkWell(
               borderRadius: BorderRadius.circular(18),
-              onTap: () => _showComingSoon(context, grade),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SubjectsScreen(grade: grade),
+                ),
+              ),
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: Column(
@@ -51,31 +56,6 @@ class GradeScreen extends StatelessWidget {
             ),
           );
         },
-      ),
-    );
-  }
-
-  void _showComingSoon(BuildContext context, Grade grade) {
-    showModalBottomSheet<void>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(24, 12, 24, 30),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.library_books_rounded, size: 42),
-            const SizedBox(height: 12),
-            Text(grade.displayName,
-                style:
-                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-            const SizedBox(height: 8),
-            const Text(
-              'سيتم عرض المواد والكتب هنا بعد تجهيز فهرس الكتب والتحقق من ملفاتها.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }
