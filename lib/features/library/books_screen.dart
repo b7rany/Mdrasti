@@ -22,98 +22,130 @@ class BooksScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: ListView(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.fromLTRB(16, 10, 16, 24),
         children: [
           Container(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: colors.primaryContainer,
-              borderRadius: BorderRadius.circular(20),
+              gradient: LinearGradient(
+                colors: [colors.primary, colors.primary.withValues(alpha: 0.82)],
+                begin: Alignment.topRight,
+                end: Alignment.bottomLeft,
+              ),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: Row(
               children: [
-                Icon(Icons.menu_book_rounded,
-                    size: 38, color: colors.onPrimaryContainer),
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: const Icon(Icons.menu_book_rounded,
+                      size: 30, color: Colors.white),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(subject.name,
-                          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                                color: colors.onPrimaryContainer,
+                          style: Theme.of(context)
+                              .textTheme
+                              .titleLarge
+                              ?.copyWith(
+                                color: Colors.white,
                                 fontWeight: FontWeight.bold,
                               )),
                       const SizedBox(height: 5),
                       Text(grade.displayName,
-                          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                color: colors.onPrimaryContainer,
-                              )),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            fontSize: 13,
+                          )),
                     ],
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 22),
-          Text('كتب المادة',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  )),
+          const SizedBox(height: 24),
+          Row(
+            children: [
+              Expanded(
+                child: Text('كتب المادة',
+                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.bold,
+                        )),
+              ),
+              Icon(Icons.auto_stories_outlined, color: colors.primary),
+            ],
+          ),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.fromLTRB(22, 30, 22, 26),
+            padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
             decoration: BoxDecoration(
               color: colors.surface,
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(22),
               border: Border.all(color: colors.outlineVariant),
             ),
             child: Column(
               children: [
                 Container(
-                  width: 76,
-                  height: 76,
+                  width: 82,
+                  height: 82,
                   decoration: BoxDecoration(
                     color: colors.primaryContainer,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(Icons.library_books_rounded,
-                      size: 38, color: colors.onPrimaryContainer),
+                      size: 40, color: colors.onPrimaryContainer),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 17),
                 Text('المكتبة قيد التجهيز',
                     style: Theme.of(context).textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.bold,
                         )),
-                const SizedBox(height: 8),
+                const SizedBox(height: 9),
                 Text(
-                  'ستظهر هنا الكتب المعتمدة لهذه المادة بعد إضافة ملفات PDF والتحقق من الطبعة والمصدر.',
+                  'نعمل على إضافة الكتب المعتمدة لهذه المادة. ستظهر هنا بيانات الكتاب وغلافه وحجم ملف PDF بعد التحقق من المصدر والطبعة.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
-                        height: 1.6,
+                        height: 1.65,
                       ),
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 20),
                 const Wrap(
                   alignment: WrapAlignment.center,
                   spacing: 8,
                   runSpacing: 8,
                   children: [
-                    _InfoChip(icon: Icons.menu_book_outlined, label: 'قراءة أونلاين'),
-                    _InfoChip(icon: Icons.download_outlined, label: 'تحميل مستقل'),
-                    _InfoChip(icon: Icons.bookmark_border, label: 'حفظ آخر صفحة'),
+                    _InfoChip(
+                        icon: Icons.menu_book_outlined,
+                        label: 'قراءة أونلاين'),
+                    _InfoChip(
+                        icon: Icons.download_outlined,
+                        label: 'تحميل مستقل'),
+                    _InfoChip(
+                        icon: Icons.bookmark_border,
+                        label: 'حفظ آخر صفحة'),
                   ],
                 ),
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          const Card(
+          const SizedBox(height: 16),
+          Card(
             child: ListTile(
-              leading: Icon(Icons.verified_outlined),
-              title: Text('كتب المنهج اليمني - مناطق عدن'),
-              subtitle: Text(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              leading: Icon(Icons.verified_outlined, color: colors.primary),
+              title: const Text('مصادر موثوقة',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+              subtitle: const Text(
                 'لن نعرض كتاباً قبل التحقق من هويته وملف PDF ومصدره.',
               ),
               isThreeLine: true,
