@@ -157,29 +157,6 @@ class HomeScreen extends StatelessWidget {
                 child: _StageCard(stage: stages[i], index: i),
               ),
             const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.all(15),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: colors.outlineVariant),
-              ),
-              child: Row(
-                children: [
-                  Icon(Icons.verified_user_outlined, color: colors.primary),
-                  const SizedBox(width: 11),
-                  Expanded(
-                    child: Text(
-                      'مكتبة مخصصة لكتب المنهج اليمني المعتمد في مناطق عدن.',
-                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            height: 1.5,
-                            color: colors.onSurfaceVariant,
-                          ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
             const SizedBox(height: 18),
             const Center(
               child: Text('مدرستي اليمنية',
