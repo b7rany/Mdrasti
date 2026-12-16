@@ -23,7 +23,7 @@ class _MadrasatiAppState extends State<MadrasatiApp> {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'مدرستي اليمنية',
+      title: 'مدرستي',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,

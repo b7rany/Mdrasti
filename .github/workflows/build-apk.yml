@@ -25,6 +25,25 @@ jobs:
       - name: Generate Android platform
         run: flutter create --platforms=android --org ye.mdrasti .
 
+      - name: Set Android app display name
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          content = manifest.read_text(encoding="utf-8")
+          updated, count = re.subn(
+              r'android:label="[^"]+"',
+              'android:label="مدرستي"',
+              content,
+              count=1,
+          )
+          if count != 1:
+              raise SystemExit("Could not find android:label in AndroidManifest.xml")
+          manifest.write_text(updated, encoding="utf-8")
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
