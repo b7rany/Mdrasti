@@ -99,7 +99,7 @@ class BooksScreen extends StatelessWidget {
                   alignment: WrapAlignment.center,
                   spacing: 8,
                   runSpacing: 8,
-                  children: const [
+                  children: [
                     _InfoChip(icon: Icons.menu_book_outlined, label: 'قراءة أونلاين'),
                     _InfoChip(icon: Icons.download_outlined, label: 'تحميل مستقل'),
                     _InfoChip(icon: Icons.bookmark_border, label: 'حفظ آخر صفحة'),
@@ -111,9 +111,9 @@ class BooksScreen extends StatelessWidget {
           const SizedBox(height: 18),
           const Card(
             child: ListTile(
-              leading: const Icon(Icons.verified_outlined),
-              title: const Text('كتب المنهج اليمني - مناطق عدن'),
-              subtitle: const Text(
+              leading: Icon(Icons.verified_outlined),
+              title: Text('كتب المنهج اليمني - مناطق عدن'),
+              subtitle: Text(
                 'لن نعرض كتاباً قبل التحقق من هويته وملف PDF ومصدره.',
               ),
               isThreeLine: true,
