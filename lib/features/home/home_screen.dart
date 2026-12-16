@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../data/grade.dart';
 import '../library/grade_screen.dart';
@@ -15,7 +15,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stages = [
+    const stages = <_Stage>[
       _Stage(
         title: 'المرحلة الابتدائية',
         subtitle: 'من الصف الأول إلى السادس',
