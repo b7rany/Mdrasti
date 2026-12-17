@@ -13,7 +13,7 @@ void main() {
     expect(find.text('المرحلة الابتدائية'), findsOneWidget);
   });
 
-  testWidgets('does not show unverified books or the removed sources card',
+  testWidgets('hides the empty-library notice and does not show unverified books',
       (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -25,12 +25,12 @@ void main() {
     );
 
     expect(find.text('مصادر موثوقة'), findsNothing);
-    expect(find.text('المكتبة قيد التجهيز'), findsOneWidget);
+    expect(find.text('المكتبة قيد التجهيز'), findsNothing);
     expect(
       find.text(
         'لن يظهر أي كتاب هنا قبل التحقق من هويته وبيانات طبعته وملف PDF ومصدره.',
       ),
-      findsOneWidget,
+      findsNothing,
     );
   });
 }

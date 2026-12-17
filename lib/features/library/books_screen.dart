@@ -84,59 +84,6 @@ class BooksScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 12),
-          Container(
-            padding: const EdgeInsets.fromLTRB(22, 28, 22, 24),
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: colors.outlineVariant),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 82,
-                  height: 82,
-                  decoration: BoxDecoration(
-                    color: colors.primaryContainer,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.library_books_rounded,
-                      size: 40, color: colors.onPrimaryContainer),
-                ),
-                const SizedBox(height: 17),
-                Text('المكتبة قيد التجهيز',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        )),
-                const SizedBox(height: 9),
-                Text(
-                  'لن يظهر أي كتاب هنا قبل التحقق من هويته وبيانات طبعته وملف PDF ومصدره.',
-                  textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: colors.onSurfaceVariant,
-                        height: 1.65,
-                      ),
-                ),
-                const SizedBox(height: 20),
-                const Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    _InfoChip(
-                        icon: Icons.menu_book_outlined,
-                        label: 'قراءة أونلاين'),
-                    _InfoChip(
-                        icon: Icons.download_outlined,
-                        label: 'تحميل مستقل'),
-                    _InfoChip(
-                        icon: Icons.bookmark_border,
-                        label: 'حفظ آخر صفحة'),
-                  ],
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
