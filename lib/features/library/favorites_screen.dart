@@ -83,8 +83,7 @@ class _FavoritesScreenState extends State<FavoritesScreen> {
                       child: ListTile(
                         leading: const Icon(Icons.picture_as_pdf),
                         title: Text(book.title),
-                        subtitle: Text(
-                            'الصف ${book.gradeNumber} • ${book.editionYear}'),
+                        subtitle: Text('${book.gradeDisplayName} • ${book.editionYear}'),
                         onTap: () => _open(book),
                         trailing: IconButton(
                           tooltip: 'إزالة من المفضلة',

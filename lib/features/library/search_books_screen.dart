@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../data/grade.dart';
 import 'books_screen.dart';
 import 'models/verified_book.dart';
 import 'reader/book_reader_screen.dart';
@@ -16,17 +17,21 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
   String _query = '';
   int? _grade;
   String _subject = 'الكل';
+  String _track = 'الكل';
 
   List<VerifiedBook> get _results => approvedBooks.where((book) {
     if (!book.isVerified) return false;
     if (_grade != null && book.gradeNumber != _grade) return false;
+    if (_grade == 12 && _track != 'الكل' && book.track != _track) return false;
     if (_subject != 'الكل' && book.subjectId != _subject) return false;
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return true;
     return book.title.toLowerCase().contains(q) ||
         book.sourceName.toLowerCase().contains(q) ||
         book.subjectId.toLowerCase().contains(q) ||
-        book.gradeNumber.toString() == q;
+        (book.track?.contains(q) ?? false) ||
+        book.gradeNumber.toString() == q ||
+        (book.gradeNumber == 12 && 'الثالث الثانوي'.contains(q));
   }).toList();
 
   @override
@@ -44,7 +49,10 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
   @override
   Widget build(BuildContext context) {
     final results = _results;
-    final subjects = approvedBooks.where((b) => b.isVerified).map((b) => b.subjectId).toSet().toList()..sort();
+    final subjects = approvedBooks.where((b) => b.isVerified &&
+        (_grade == null || b.gradeNumber == _grade) &&
+        (_grade != 12 || _track == 'الكل' || b.track == _track))
+        .map((b) => b.subjectId).toSet().toList()..sort();
     return Scaffold(
       appBar: AppBar(title: const Text('البحث في الكتب')),
       body: ListView(padding: const EdgeInsets.all(16), children: [
@@ -65,9 +73,9 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
             decoration: const InputDecoration(labelText: 'الصف', border: OutlineInputBorder()),
             items: [
               const DropdownMenuItem<int?>(value: null, child: Text('كل الصفوف')),
-              for (var n = 1; n <= 12; n++) DropdownMenuItem<int?>(value: n, child: Text('الصف $n')),
+              for (var n = 1; n <= 12; n++) DropdownMenuItem<int?>(value: n, child: Text(n == 12 ? 'الثالث الثانوي' : 'الصف $n')),
             ],
-            onChanged: (v) => setState(() => _grade = v),
+            onChanged: (v) => setState(() { _grade = v; _track = 'الكل'; _subject = 'الكل'; }),
           )),
           const SizedBox(width: 10),
           Expanded(child: DropdownButtonFormField<String>(
@@ -80,6 +88,19 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
             onChanged: (v) => setState(() => _subject = v ?? 'الكل'),
           )),
         ]),
+        if (_grade == 12) ...[
+          const SizedBox(height: 10),
+          DropdownButtonFormField<String>(
+            initialValue: _track,
+            decoration: const InputDecoration(labelText: 'القسم', border: OutlineInputBorder()),
+            items: const [
+              DropdownMenuItem(value: 'الكل', child: Text('القسمان معاً')),
+              DropdownMenuItem(value: 'علمي', child: Text('القسم العلمي')),
+              DropdownMenuItem(value: 'أدبي', child: Text('القسم الأدبي')),
+            ],
+            onChanged: (v) => setState(() { _track = v ?? 'الكل'; _subject = 'الكل'; }),
+          ),
+        ],
         const SizedBox(height: 18),
         Text('النتائج المعتمدة: ${results.length}', style: const TextStyle(fontWeight: FontWeight.bold)),
         const SizedBox(height: 8),
@@ -99,7 +120,7 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
             Card(child: ListTile(
               leading: const Icon(Icons.picture_as_pdf),
               title: Text(book.title),
-              subtitle: Text('الصف ${book.gradeNumber} • ${book.subjectId} • ${book.editionYear}'),
+              subtitle: Text('${book.gradeDisplayName} • ${book.subjectId} • ${book.editionYear}'),
               trailing: const Icon(Icons.chevron_left),
               onTap: () => _open(book),
             )),

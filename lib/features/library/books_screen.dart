@@ -31,6 +31,9 @@ class _BooksScreenState extends State<BooksScreen> {
   List<VerifiedBook> get _books => approvedBooks
       .where((book) => book.isVerified &&
           book.gradeNumber == widget.grade.number &&
+          (widget.grade.number == 12
+              ? book.track == widget.grade.track
+              : book.track == null) &&
           book.subjectId == widget.subject.id)
       .toList();
 
@@ -180,6 +183,9 @@ class _BooksScreenState extends State<BooksScreen> {
                                 Text(book.title,
                                     style: const TextStyle(fontWeight: FontWeight.bold)),
                                 Text('طبعة ${book.editionYear} • ${book.formattedSize}'),
+                                if (book.gradeNumber == 12)
+                                  Text(book.gradeDisplayName,
+                                      style: const TextStyle(fontSize: 11)),
                                 Text('المنهج: ${book.curriculumRegion}',
                                     style: const TextStyle(fontSize: 11)),
                                 Text('المصدر: ${book.sourceName}',

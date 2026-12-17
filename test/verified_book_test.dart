@@ -9,14 +9,17 @@ void main() {
     int editionYear = 2014,
     bool approved = true,
     List<BookDownloadOption> downloadOptions = const [],
+    int gradeNumber = 1,
+    String? track,
     String? englishText,
     String? arabicTranslation,
     bool translationApproved = false,
   }) => VerifiedBook(
     id: 'arabic-grade-1',
     title: 'كتاب اللغة العربية',
-    gradeNumber: 1,
+    gradeNumber: gradeNumber,
     subjectId: 'arabic',
+    track: track,
     editionYear: editionYear,
     sourceName: 'وزارة التربية والتعليم',
     sourceUrl: sourceUrl,
@@ -63,6 +66,16 @@ void main() {
     expect(valid.isValid, isTrue);
     expect(invalid.isValid, isFalse);
     expect(book(downloadOptions: [valid, invalid]).availableDownloadOptions, [valid]);
+  });
+
+  test('requires a valid track for third secondary books only', () {
+    expect(book(gradeNumber: 12).isVerified, isFalse);
+    expect(book(gradeNumber: 12, track: 'علمي').isVerified, isTrue);
+    expect(book(gradeNumber: 12, track: 'أدبي').isVerified, isTrue);
+    expect(book(gradeNumber: 12, track: 'علمي').gradeDisplayName, 'الثالث الثانوي - علمي');
+    expect(book(gradeNumber: 12, track: 'أدبي').gradeDisplayName, 'الثالث الثانوي - أدبي');
+    expect(book(gradeNumber: 12, track: 'عام').isVerified, isFalse);
+    expect(book(track: 'علمي').isVerified, isFalse);
   });
 
   test('only exposes translations when content and approval are present', () {

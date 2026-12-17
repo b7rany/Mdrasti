@@ -20,6 +20,7 @@ class VerifiedBook {
     required this.title,
     required this.gradeNumber,
     required this.subjectId,
+    this.track,
     required this.editionYear,
     required this.sourceName,
     required this.sourceUrl,
@@ -36,6 +37,8 @@ class VerifiedBook {
 
   final String id, title, subjectId, sourceName, sourceUrl, pdfUrl;
   final int gradeNumber, editionYear, fileSizeBytes;
+  /// مسار الثالث الثانوي فقط: علمي أو أدبي.
+  final String? track;
   final bool approved;
   final String? narrationText;
   final String? englishText;
@@ -59,6 +62,7 @@ class VerifiedBook {
     final pdf = Uri.tryParse(pdfUrl);
     return approved && id.trim().isNotEmpty && title.trim().isNotEmpty &&
         gradeNumber >= 1 && gradeNumber <= 12 &&
+        (gradeNumber == 12 ? const {'علمي', 'أدبي'}.contains(track) : track == null) &&
         subjectId.trim().isNotEmpty && editionYear > 0 &&
         sourceName.trim().isNotEmpty &&
         _isSecureWebUrl(source) && _isSecureWebUrl(pdf) &&
