@@ -4,6 +4,7 @@ import '../../data/grade.dart';
 import '../library/grade_screen.dart';
 import '../library/search_books_screen.dart';
 import '../library/download_manager_screen.dart';
+import '../library/favorites_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
@@ -38,6 +39,11 @@ class HomeScreen extends StatelessWidget {
             tooltip: 'البحث في الكتب',
             onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SearchBooksScreen())),
             icon: const Icon(Icons.search),
+          ),
+          IconButton(
+            tooltip: 'كتبي المفضلة',
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const FavoritesScreen())),
+            icon: const Icon(Icons.favorite_border),
           ),
           IconButton(
             tooltip: 'إدارة التنزيلات',
