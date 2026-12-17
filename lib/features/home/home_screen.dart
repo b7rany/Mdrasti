@@ -42,28 +42,29 @@ class HomeScreen extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('مدرستي اليمنية',
-            style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.asset(
+                'assets/images/app_logo.png',
+                width: 38,
+                height: 38,
+                fit: BoxFit.contain,
+                semanticLabel: 'شعار مدرستي',
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Text('مدرستي',
+                style: TextStyle(fontWeight: FontWeight.bold)),
+          ],
+        ),
         actions: [
           IconButton(
             tooltip: isDark ? 'الوضع النهاري' : 'الوضع الليلي',
             onPressed: onToggleTheme,
             icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-          ),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 4, end: 12),
-            child: Center(
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(12),
-                child: Image.asset(
-                  'assets/images/app_logo.png',
-                  width: 38,
-                  height: 38,
-                  fit: BoxFit.contain,
-                  semanticLabel: 'شعار مدرستي اليمنية',
-                ),
-              ),
-            ),
           ),
         ],
       ),
@@ -157,11 +158,6 @@ class HomeScreen extends StatelessWidget {
                 child: _StageCard(stage: stages[i], index: i),
               ),
             const SizedBox(height: 8),
-            const SizedBox(height: 18),
-            const Center(
-              child: Text('مدرستي اليمنية',
-                  style: TextStyle(color: Colors.grey, fontSize: 12)),
-            ),
           ],
         ),
       ),
