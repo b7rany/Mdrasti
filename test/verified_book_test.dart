@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:mdrasti/features/library/models/book_download_option.dart';
 import 'package:mdrasti/features/library/models/verified_book.dart';
 
 void main() {
@@ -7,6 +8,7 @@ void main() {
     String pdfUrl = 'https://example.edu.ye/book.pdf',
     int editionYear = 2014,
     bool approved = true,
+    List<BookDownloadOption> downloadOptions = const [],
   }) => VerifiedBook(
     id: 'arabic-grade-1',
     title: 'كتاب اللغة العربية',
@@ -18,9 +20,10 @@ void main() {
     pdfUrl: pdfUrl,
     fileSizeBytes: 1024,
     approved: approved,
+    downloadOptions: downloadOptions,
   );
 
-  test('accepts a fully described approved book with HTTPS sources', () {
+  test('accepts approved HTTPS book and classifies 2014 as Aden', () {
     expect(book().isVerified, isTrue);
     expect(book().curriculumRegion, 'عدن');
   });
@@ -33,13 +36,35 @@ void main() {
     expect(book(approved: false).isVerified, isFalse);
   });
 
-  test('rejects insecure or non-web source URLs', () {
+  test('rejects insecure or non-web source and PDF URLs', () {
     expect(book(sourceUrl: 'http://example.edu.ye/source').isVerified, isFalse);
     expect(book(sourceUrl: '/relative/source').isVerified, isFalse);
-  });
-
-  test('rejects insecure or non-web PDF URLs', () {
     expect(book(pdfUrl: 'http://example.edu.ye/book.pdf').isVerified, isFalse);
     expect(book(pdfUrl: 'file:///book.pdf').isVerified, isFalse);
+  });
+
+  test('only exposes download qualities with secure links and known sizes', () {
+    final valid = BookDownloadOption(
+      quality: BookFileQuality.economy,
+      downloadUrl: 'https://cdn.example.edu.ye/book-small.pdf',
+      fileSizeBytes: 512,
+    );
+    final invalid = BookDownloadOption(
+      quality: BookFileQuality.high,
+      downloadUrl: 'http://cdn.example.edu.ye/book-high.pdf',
+      fileSizeBytes: 1024,
+    );
+    expect(valid.isValid, isTrue);
+    expect(invalid.isValid, isFalse);
+    expect(book(downloadOptions: [valid, invalid]).availableDownloadOptions, [valid]);
+  });
+
+  test('rejects a quality with a zero or negative size', () {
+    final invalid = BookDownloadOption(
+      quality: BookFileQuality.original,
+      downloadUrl: 'https://cdn.example.edu.ye/book.pdf',
+      fileSizeBytes: 0,
+    );
+    expect(invalid.isValid, isFalse);
   });
 }
