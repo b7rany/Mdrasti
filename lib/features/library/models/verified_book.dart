@@ -69,6 +69,10 @@ class VerifiedBook {
       uri != null && uri.isAbsolute &&
       uri.scheme.toLowerCase() == 'https' && uri.host.isNotEmpty;
 
+  String get gradeDisplayName => gradeNumber == 12
+      ? 'الثالث الثانوي - ${track == 'علمي' ? 'علمي' : 'أدبي'}'
+      : 'الصف $gradeNumber';
+
   String get curriculumRegion =>
       editionYear <= 2014 ? 'عدن' : 'تحتاج تحديد المنهج';
 
