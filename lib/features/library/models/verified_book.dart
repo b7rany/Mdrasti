@@ -82,11 +82,8 @@ class VerifiedBook {
       uri.scheme.toLowerCase() == 'https' && uri.host.isNotEmpty;
 
   String get gradeDisplayName => gradeNumber == 12
-      ? 'الثالث الثانوي - ${track ?? 'مشترك'}'
+      ? 'الثالث الثانوي'
       : 'الصف $gradeNumber';
-
-  String get curriculumRegion =>
-      curriculumType == BookCurriculumType.aden ? 'عدن' : 'مشترك';
 
   String get formattedSize => fileSizeBytes >= 1048576
       ? '${(fileSizeBytes / 1048576).toStringAsFixed(1)} MB'
