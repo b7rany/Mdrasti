@@ -22,7 +22,6 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   double _speed = .45;
   bool _speaking = false, _paused = false, _loadingVoices = false;
   String _pageNote = '';
-  List<Map<String, String>> _arabicVoices = [];
   String? _selectedVoiceName;
   String? _selectedVoiceLocale;
 
@@ -44,17 +43,21 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     await _tts.setSpeechRate(_speed);
     // These callbacks return void in flutter_tts; they must not be awaited.
     _tts.setCompletionHandler(() {
-      if (mounted) setState(() {
-        _speaking = false;
-        _paused = false;
-        _spokenOffset = 0;
-      });
+      if (mounted) {
+        setState(() {
+          _speaking = false;
+          _paused = false;
+          _spokenOffset = 0;
+        });
+      }
     });
     _tts.setCancelHandler(() {
-      if (mounted) setState(() {
-        _speaking = false;
-        _paused = false;
-      });
+      if (mounted) {
+        setState(() {
+          _speaking = false;
+          _paused = false;
+        });
+      }
     });
     _tts.setProgressHandler((String text, int start, int end, String word) {
       if (mounted && _speechBaseOffset + end > _spokenOffset) setState(() => _spokenOffset = _speechBaseOffset + end);
@@ -94,7 +97,6 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
       }
       if (!mounted) return;
       setState(() {
-        _arabicVoices = voices;
         _loadingVoices = false;
       });
       if (voices.isEmpty) {
@@ -129,10 +131,12 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString(_voiceNameKey, selected['name']!);
       await prefs.setString(_voiceLocaleKey, selected['locale']!);
-      if (mounted) setState(() {
-        _selectedVoiceName = selected['name'];
-        _selectedVoiceLocale = selected['locale'];
-      });
+      if (mounted) {
+        setState(() {
+          _selectedVoiceName = selected['name'];
+          _selectedVoiceLocale = selected['locale'];
+        });
+      }
     } catch (_) {
       if (mounted) {
         setState(() => _loadingVoices = false);
@@ -149,9 +153,13 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     final note = prefs.getString(_noteKey(n)) ?? '';
     if (!mounted) return;
     setState(() { _page = n; _pageNote = note; });
-    if (n > 1) WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted && _pages >= n) _pdf.jumpToPage(n);
-    });
+    if (n > 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _pages >= n) {
+          _pdf.jumpToPage(n);
+        }
+      });
+    }
   }
 
   Future<void> _savePage(int n) async {
@@ -206,11 +214,13 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
 
   Future<void> _stopSpeech() async {
     await _tts.stop();
-    if (mounted) setState(() {
-      _speaking = false;
-      _paused = false;
-      _spokenOffset = 0;
-    });
+    if (mounted) {
+      setState(() {
+        _speaking = false;
+        _paused = false;
+        _spokenOffset = 0;
+      });
+    }
   }
 
   @override
