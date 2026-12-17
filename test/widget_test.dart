@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mdrasti/app.dart';
 import 'package:mdrasti/data/grade.dart';
@@ -16,10 +16,10 @@ void main() {
   testWidgets('hides the empty-library notice and does not show unverified books',
       (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
+      const MaterialApp(
         home: BooksScreen(
-          grade: const Grade(number: 1, name: 'الصف الأول'),
-          subject: const SchoolSubject(id: 'arabic', name: 'اللغة العربية'),
+          grade: Grade(number: 1, name: 'الصف الأول'),
+          subject: SchoolSubject(id: 'arabic', name: 'اللغة العربية'),
         ),
       ),
     );

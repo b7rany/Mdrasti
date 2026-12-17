@@ -89,19 +89,3 @@ class BooksScreen extends StatelessWidget {
     );
   }
 }
-
-class _InfoChip extends StatelessWidget {
-  const _InfoChip({required this.icon, required this.label});
-
-  final IconData icon;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Chip(
-      avatar: Icon(icon, size: 17),
-      label: Text(label),
-      visualDensity: VisualDensity.compact,
-    );
-  }
-}
