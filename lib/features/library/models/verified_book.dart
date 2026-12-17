@@ -14,6 +14,8 @@ class EnglishVocabularyItem {
   final String? example;
 }
 
+enum BookCurriculumType { aden, shared }
+
 class VerifiedBook {
   const VerifiedBook({
     required this.id,
@@ -22,6 +24,7 @@ class VerifiedBook {
     required this.subjectId,
     this.track,
     required this.editionYear,
+    required this.curriculumType,
     required this.sourceName,
     required this.sourceUrl,
     required this.pdfUrl,
@@ -37,6 +40,7 @@ class VerifiedBook {
 
   final String id, title, subjectId, sourceName, sourceUrl, pdfUrl;
   final int gradeNumber, editionYear, fileSizeBytes;
+  final BookCurriculumType curriculumType;
   /// مسار الثالث الثانوي فقط: علمي أو أدبي.
   final String? track;
   final bool approved;
@@ -62,7 +66,11 @@ class VerifiedBook {
     final pdf = Uri.tryParse(pdfUrl);
     return approved && id.trim().isNotEmpty && title.trim().isNotEmpty &&
         gradeNumber >= 1 && gradeNumber <= 12 &&
-        (gradeNumber == 12 ? const {'علمي', 'أدبي'}.contains(track) : track == null) &&
+        (gradeNumber == 12
+            ? (track == null
+                ? curriculumType == BookCurriculumType.shared
+                : const {'علمي', 'أدبي'}.contains(track))
+            : track == null) &&
         subjectId.trim().isNotEmpty && editionYear > 0 &&
         sourceName.trim().isNotEmpty &&
         _isSecureWebUrl(source) && _isSecureWebUrl(pdf) &&
@@ -74,11 +82,11 @@ class VerifiedBook {
       uri.scheme.toLowerCase() == 'https' && uri.host.isNotEmpty;
 
   String get gradeDisplayName => gradeNumber == 12
-      ? 'الثالث الثانوي - ${track == 'علمي' ? 'علمي' : 'أدبي'}'
+      ? 'الثالث الثانوي - ${track ?? 'مشترك'}'
       : 'الصف $gradeNumber';
 
   String get curriculumRegion =>
-      editionYear <= 2014 ? 'عدن' : 'تحتاج تحديد المنهج';
+      curriculumType == BookCurriculumType.aden ? 'عدن' : 'مشترك';
 
   String get formattedSize => fileSizeBytes >= 1048576
       ? '${(fileSizeBytes / 1048576).toStringAsFixed(1)} MB'

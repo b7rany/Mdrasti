@@ -21,7 +21,8 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
   List<VerifiedBook> get _results => approvedBooks.where((book) {
     if (!book.isVerified) return false;
     if (_grade != null && book.gradeNumber != _grade) return false;
-    if (_grade == 12 && _track != 'الكل' && book.track != _track) return false;
+    if (_grade == 12 && _track != 'الكل' &&
+        book.track != null && book.track != _track) return false;
     if (_subject != 'الكل' && book.subjectId != _subject) return false;
     final q = _query.trim().toLowerCase();
     if (q.isEmpty) return true;
@@ -50,7 +51,7 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
     final results = _results;
     final subjects = approvedBooks.where((b) => b.isVerified &&
         (_grade == null || b.gradeNumber == _grade) &&
-        (_grade != 12 || _track == 'الكل' || b.track == _track))
+        (_grade != 12 || _track == 'الكل' || b.track == null || b.track == _track))
         .map((b) => b.subjectId).toSet().toList()..sort();
     return Scaffold(
       appBar: AppBar(title: const Text('البحث في الكتب')),

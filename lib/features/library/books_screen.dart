@@ -32,7 +32,7 @@ class _BooksScreenState extends State<BooksScreen> {
       .where((book) => book.isVerified &&
           book.gradeNumber == widget.grade.number &&
           (widget.grade.number == 12
-              ? book.track == widget.grade.track
+              ? (book.track == null || book.track == widget.grade.track)
               : book.track == null) &&
           book.subjectId == widget.subject.id)
       .toList();

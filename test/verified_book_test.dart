@@ -11,6 +11,7 @@ void main() {
     List<BookDownloadOption> downloadOptions = const [],
     int gradeNumber = 1,
     String? track,
+    BookCurriculumType curriculumType = BookCurriculumType.aden,
     String? englishText,
     String? arabicTranslation,
     bool translationApproved = false,
@@ -21,6 +22,7 @@ void main() {
     subjectId: 'arabic',
     track: track,
     editionYear: editionYear,
+    curriculumType: curriculumType,
     sourceName: 'وزارة التربية والتعليم',
     sourceUrl: sourceUrl,
     pdfUrl: pdfUrl,
@@ -37,8 +39,9 @@ void main() {
     expect(book().curriculumRegion, 'عدن');
   });
 
-  test('classifies editions after 2014 as requiring curriculum confirmation', () {
-    expect(book(editionYear: 2015).curriculumRegion, 'تحتاج تحديد المنهج');
+  test('curriculum type is explicit and independent from edition year', () {
+    expect(book(editionYear: 2025).curriculumRegion, 'عدن');
+    expect(book(editionYear: 2014, curriculumType: BookCurriculumType.shared).curriculumRegion, 'مشترك');
   });
 
   test('rejects unapproved books', () {
@@ -70,6 +73,8 @@ void main() {
 
   test('requires a valid track for third secondary books only', () {
     expect(book(gradeNumber: 12).isVerified, isFalse);
+    expect(book(gradeNumber: 12, curriculumType: BookCurriculumType.shared).isVerified, isTrue);
+    expect(book(gradeNumber: 12, curriculumType: BookCurriculumType.shared).gradeDisplayName, 'الثالث الثانوي - مشترك');
     expect(book(gradeNumber: 12, track: 'علمي').isVerified, isTrue);
     expect(book(gradeNumber: 12, track: 'أدبي').isVerified, isTrue);
     expect(book(gradeNumber: 12, track: 'علمي').gradeDisplayName, 'الثالث الثانوي - علمي');
