@@ -193,7 +193,8 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
       return;
     }
     final offset = _paused ? _spokenOffset.clamp(0, text.length).toInt() : 0;
-    _speechBaseOffset = offset;\n    final remaining = text.substring(offset);
+    _speechBaseOffset = offset;
+    final remaining = text.substring(offset);
     if (remaining.isEmpty) {
       _spokenOffset = 0;
       return;
