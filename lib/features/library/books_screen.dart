@@ -110,7 +110,7 @@ class BooksScreen extends StatelessWidget {
                         )),
                 const SizedBox(height: 9),
                 Text(
-                  'نعمل على إضافة الكتب المعتمدة لهذه المادة. ستظهر هنا بيانات الكتاب وغلافه وحجم ملف PDF بعد التحقق من المصدر والطبعة.',
+                  'لن يظهر أي كتاب هنا قبل التحقق من هويته وبيانات طبعته وملف PDF ومصدره.',
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                         color: colors.onSurfaceVariant,
@@ -135,20 +135,6 @@ class BooksScreen extends StatelessWidget {
                   ],
                 ),
               ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            child: ListTile(
-              contentPadding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              leading: Icon(Icons.verified_outlined, color: colors.primary),
-              title: const Text('مصادر موثوقة',
-                  style: TextStyle(fontWeight: FontWeight.bold)),
-              subtitle: const Text(
-                'لن نعرض كتاباً قبل التحقق من هويته وملف PDF ومصدره.',
-              ),
-              isThreeLine: true,
             ),
           ),
         ],

@@ -76,8 +76,16 @@ class HomeScreen extends StatelessWidget {
               padding: const EdgeInsets.all(22),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(26),
+                image: const DecorationImage(
+                  image: AssetImage('assets/images/home_banner.jpg'),
+                  fit: BoxFit.cover,
+                  colorFilter: ColorFilter.mode(
+                    Color(0x99000000),
+                    BlendMode.darken,
+                  ),
+                ),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF145B50), Color(0xFF278C78)],
+                  colors: [Color(0x99145B50), Color(0x99278C78)],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
@@ -105,7 +113,7 @@ class HomeScreen extends StatelessWidget {
                         Text(
                           'كل كتب المنهج اليمني في مكتبة واحدة، قريبة منك أينما كنت.',
                           style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.9),
+                            color: Colors.white.withValues(alpha: 0.96),
                             fontSize: 14,
                             height: 1.6,
                           ),
@@ -115,7 +123,7 @@ class HomeScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 7),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.15),
+                            color: Colors.white.withValues(alpha: 0.18),
                             borderRadius: BorderRadius.circular(30),
                           ),
                           child: const Text('ابدأ رحلتك التعليمية',
