@@ -22,6 +22,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   final _pdf = PdfViewerController();
   final _tts = FlutterTts();
   int _page = 1, _pages = 0, _spokenOffset = 0, _speechBaseOffset = 0;
+  Set<int> _bookmarks = {};
   String? _cachedSpeechText;
   double _speed = .45;
   bool _speaking = false, _paused = false, _loadingVoices = false;
@@ -34,6 +35,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   String? _selectedVoiceLocale;
 
   String get _key => 'book_page_${widget.book.id}';
+  String get _bookmarkKey => 'book_bookmarks_${widget.book.id}';
   String _noteKey(int page) => 'book_note_${widget.book.id}_$page';
   String get _voiceNameKey => 'arabic_tts_voice_name';
   String get _voiceLocaleKey => 'arabic_tts_voice_locale';
@@ -166,8 +168,10 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     final prefs = await SharedPreferences.getInstance();
     final n = prefs.getInt(_key) ?? 1;
     final note = prefs.getString(_noteKey(n)) ?? '';
+    final bookmarks = (prefs.getStringList(_bookmarkKey) ?? [])
+        .map(int.tryParse).whereType<int>().where((page) => page > 0).toSet();
     if (!mounted) return;
-    setState(() { _page = n; _pageNote = note; });
+    setState(() { _page = n; _pageNote = note; _bookmarks = bookmarks; });
     if (n > 1) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && _pages >= n) {
@@ -202,6 +206,52 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
       await prefs.setString(_noteKey(_page), value);
     }
     if (mounted) setState(() => _pageNote = value);
+  }
+
+  Future<void> _toggleBookmark() async {
+    final next = {..._bookmarks};
+    if (!next.add(_page)) next.remove(_page);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(
+      _bookmarkKey,
+      (next.toList()..sort()).map((page) => page.toString()).toList(),
+    );
+    if (mounted) setState(() => _bookmarks = next);
+  }
+
+  Future<void> _showBookmarks() async {
+    final pages = _bookmarks.toList()..sort();
+    if (pages.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('لم تضف علامات مرجعية لهذا الكتاب بعد.')),
+      );
+      return;
+    }
+    final selectedPage = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            const ListTile(
+              title: Text('العلامات المرجعية',
+                  style: TextStyle(fontWeight: FontWeight.bold)),
+            ),
+            for (final page in pages)
+              ListTile(
+                leading: const Icon(Icons.bookmark),
+                title: Text('الصفحة $page'),
+                trailing: const Icon(Icons.chevron_left),
+                onTap: () => Navigator.pop(sheetContext, page),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (selectedPage != null && selectedPage <= _pages) {
+      _pdf.jumpToPage(selectedPage);
+    }
   }
 
   Future<String?> _getNarrationText() async {
@@ -339,6 +389,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
               icon: const Icon(Icons.translate),
               onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => EnglishLearningScreen(book: widget.book))),
             ),
+          IconButton(tooltip: 'العلامات المرجعية', onPressed: _showBookmarks, icon: const Icon(Icons.bookmarks_outlined)),
           IconButton(tooltip: _pageNote.isEmpty ? 'إضافة ملاحظة' : 'تعديل الملاحظة', onPressed: _editNote, icon: Icon(_pageNote.isEmpty ? Icons.note_add_outlined : Icons.sticky_note_2)),
         ],
       ),
@@ -349,6 +400,13 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
         SafeArea(top: false, child: Padding(padding: const EdgeInsets.all(10), child: Column(children: [
           Row(children: [
             Text('صفحة $_page من ${_pages == 0 ? '—' : _pages}'),
+            IconButton(
+              tooltip: _bookmarks.contains(_page)
+                  ? 'إزالة العلامة المرجعية' : 'حفظ علامة مرجعية',
+              onPressed: _toggleBookmark,
+              icon: Icon(_bookmarks.contains(_page)
+                  ? Icons.bookmark : Icons.bookmark_border),
+            ),
             const Spacer(),
             IconButton(onPressed: _page > 1 ? _pdf.previousPage : null, icon: const Icon(Icons.chevron_right)),
             IconButton(onPressed: _page < _pages ? _pdf.nextPage : null, icon: const Icon(Icons.chevron_left)),
