@@ -30,6 +30,5 @@ const middleGrades = <Grade>[
 const secondaryGrades = <Grade>[
   Grade(number: 10, name: 'الأول الثانوي'),
   Grade(number: 11, name: 'الثاني الثانوي'),
-  Grade(number: 12, name: 'الثالث الثانوي', track: 'علمي'),
-  Grade(number: 12, name: 'الثالث الثانوي', track: 'أدبي'),
+  Grade(number: 12, name: 'الثالث الثانوي'),
 ];

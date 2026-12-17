@@ -13,6 +13,23 @@ class GradeScreen extends StatelessWidget {
   final String title;
   final List<Grade> grades;
 
+  void _openGrade(BuildContext context, Grade grade) {
+    if (grade.number == 12) {
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => const ThirdSecondaryTrackScreen(),
+        ),
+      );
+      return;
+    }
+
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SubjectsScreen(grade: grade),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -55,11 +72,7 @@ class GradeScreen extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     borderRadius: BorderRadius.circular(18),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => SubjectsScreen(grade: grade),
-                      ),
-                    ),
+                    onTap: () => _openGrade(context, grade),
                     child: Padding(
                       padding: const EdgeInsets.all(8),
                       child: Column(
@@ -72,8 +85,11 @@ class GradeScreen extends StatelessWidget {
                               color: colors.primaryContainer,
                               borderRadius: BorderRadius.circular(16),
                             ),
-                            child: Icon(Icons.menu_book_rounded,
-                                size: 27, color: colors.onPrimaryContainer),
+                            child: Icon(
+                              Icons.menu_book_rounded,
+                              size: 27,
+                              color: colors.onPrimaryContainer,
+                            ),
                           ),
                           const SizedBox(height: 10),
                           Text(
@@ -82,11 +98,16 @@ class GradeScreen extends StatelessWidget {
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                                fontSize: 12, fontWeight: FontWeight.bold),
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           const SizedBox(height: 5),
-                          Icon(Icons.arrow_forward_rounded,
-                              size: 15, color: colors.primary),
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 15,
+                            color: colors.primary,
+                          ),
                         ],
                       ),
                     ),
@@ -96,6 +117,130 @@ class GradeScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class ThirdSecondaryTrackScreen extends StatelessWidget {
+  const ThirdSecondaryTrackScreen({super.key});
+
+  void _openTrack(BuildContext context, String track) {
+    final grade = Grade(
+      number: 12,
+      name: 'الثالث الثانوي',
+      track: track,
+    );
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SubjectsScreen(grade: grade),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('الثالث الثانوي')),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'اختر القسم',
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'اختر المسار الدراسي لعرض مواده وكتبه.',
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+            ),
+            const SizedBox(height: 18),
+            Expanded(
+              child: GridView.count(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12,
+                mainAxisSpacing: 12,
+                childAspectRatio: 0.95,
+                children: [
+                  _TrackCard(
+                    title: 'القسم العلمي',
+                    icon: Icons.science_rounded,
+                    onTap: () => _openTrack(context, 'علمي'),
+                  ),
+                  _TrackCard(
+                    title: 'القسم الأدبي',
+                    icon: Icons.menu_book_rounded,
+                    onTap: () => _openTrack(context, 'أدبي'),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TrackCard extends StatelessWidget {
+  const _TrackCard({
+    required this.title,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String title;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                color: colors.primaryContainer,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(
+                icon,
+                size: 31,
+                color: colors.onPrimaryContainer,
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Icon(
+              Icons.arrow_forward_rounded,
+              size: 17,
+              color: colors.primary,
+            ),
+          ],
+        ),
       ),
     );
   }
