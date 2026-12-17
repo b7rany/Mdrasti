@@ -100,6 +100,16 @@ class HomeScreen extends StatelessWidget {
             for (var i = 0; i < stages.length; i++)
               Padding(padding: const EdgeInsets.only(bottom: 12), child: _StageCard(stage: stages[i], index: i)),
             const SizedBox(height: 8),
+            const Padding(
+              padding: EdgeInsets.only(top: 12, bottom: 8),
+              child: Center(
+                child: Text(
+                  'إعداد وبرمجة طارق البحراني',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ),
           ],
         ),
       ),
