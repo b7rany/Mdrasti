@@ -14,7 +14,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
  final _pdf=PdfViewerController(); final _tts=FlutterTts();
  int _page=1,_pages=0; double _speed=.45; bool _speaking=false,_paused=false;
  String get _key=>'book_page_${widget.book.id}';
- @override void initState(){super.initState();_tts.setLanguage('ar');_tts.setSpeechRate(_speed);_tts.setCompletionHandler(()=>if(mounted)setState(()=>_speaking=false));_restore();}
+ @override void initState(){super.initState();_tts.setLanguage('ar');_tts.setSpeechRate(_speed);_tts.setCompletionHandler(() { if (mounted) setState(() => _speaking = false); });_restore();}
  Future<void> _restore() async {final p=await SharedPreferences.getInstance();final n=p.getInt(_key)??1;if(!mounted)return;setState(()=>_page=n);if(n>1)WidgetsBinding.instance.addPostFrameCallback((_) {if(mounted&&_pages>=n)_pdf.jumpToPage(n);});}
  Future<void> _save(int n) async {_page=n;final p=await SharedPreferences.getInstance();await p.setInt(_key,n);}
  Future<void> _speak() async {
