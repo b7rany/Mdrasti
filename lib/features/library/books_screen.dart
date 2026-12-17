@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../data/grade.dart';
+import 'models/book_download_option.dart';
 import 'models/school_subject.dart';
 import 'models/verified_book.dart';
 import 'reader/book_reader_screen.dart';

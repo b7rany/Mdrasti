@@ -9,6 +9,9 @@ void main() {
     int editionYear = 2014,
     bool approved = true,
     List<BookDownloadOption> downloadOptions = const [],
+    String? englishText,
+    String? arabicTranslation,
+    bool translationApproved = false,
   }) => VerifiedBook(
     id: 'arabic-grade-1',
     title: 'كتاب اللغة العربية',
@@ -21,6 +24,9 @@ void main() {
     fileSizeBytes: 1024,
     approved: approved,
     downloadOptions: downloadOptions,
+    englishText: englishText,
+    arabicTranslation: arabicTranslation,
+    translationApproved: translationApproved,
   );
 
   test('accepts approved HTTPS book and classifies 2014 as Aden', () {
@@ -44,12 +50,12 @@ void main() {
   });
 
   test('only exposes download qualities with secure links and known sizes', () {
-    final valid = BookDownloadOption(
+    const valid = BookDownloadOption(
       quality: BookFileQuality.economy,
       downloadUrl: 'https://cdn.example.edu.ye/book-small.pdf',
       fileSizeBytes: 512,
     );
-    final invalid = BookDownloadOption(
+    const invalid = BookDownloadOption(
       quality: BookFileQuality.high,
       downloadUrl: 'http://cdn.example.edu.ye/book-high.pdf',
       fileSizeBytes: 1024,
@@ -57,6 +63,27 @@ void main() {
     expect(valid.isValid, isTrue);
     expect(invalid.isValid, isFalse);
     expect(book(downloadOptions: [valid, invalid]).availableDownloadOptions, [valid]);
+  });
+
+  test('only exposes translations when content and approval are present', () {
+    expect(
+      book(
+        englishText: 'Hello',
+        arabicTranslation: 'مرحباً',
+        translationApproved: true,
+      ).hasApprovedTranslation,
+      isTrue,
+    );
+    expect(
+      book(englishText: 'Hello', arabicTranslation: 'مرحباً')
+          .hasApprovedTranslation,
+      isFalse,
+    );
+    expect(
+      book(englishText: 'Hello', translationApproved: true)
+          .hasApprovedTranslation,
+      isFalse,
+    );
   });
 
   test('rejects a quality with a zero or negative size', () {

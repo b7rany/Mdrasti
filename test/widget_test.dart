@@ -1,11 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:mdrasti/app.dart';
 import 'package:mdrasti/data/grade.dart';
 import 'package:mdrasti/features/library/books_screen.dart';
 import 'package:mdrasti/features/library/models/school_subject.dart';
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   testWidgets('shows the Madrasati home screen', (tester) async {
     await tester.pumpWidget(const MadrasatiApp());
     expect(find.text('مدرستي'), findsOneWidget);

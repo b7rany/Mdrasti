@@ -1,10 +1,13 @@
 import 'dart:io';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:syncfusion_flutter_pdf/pdf.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
-import '../models/verified_book.dart';
+
 import '../english_learning_screen.dart';
+import '../models/verified_book.dart';
 
 class BookReaderScreen extends StatefulWidget {
   const BookReaderScreen({required this.book, this.localPath, super.key});
@@ -19,8 +22,13 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
   final _pdf = PdfViewerController();
   final _tts = FlutterTts();
   int _page = 1, _pages = 0, _spokenOffset = 0, _speechBaseOffset = 0;
+  String? _cachedSpeechText;
   double _speed = .45;
   bool _speaking = false, _paused = false, _loadingVoices = false;
+  bool _extractingText = false;
+  List<String> _speechChunks = [];
+  List<int> _speechChunkOffsets = [];
+  int _speechChunkIndex = 0;
   String _pageNote = '';
   String? _selectedVoiceName;
   String? _selectedVoiceLocale;
@@ -43,11 +51,18 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     await _tts.setSpeechRate(_speed);
     // These callbacks return void in flutter_tts; they must not be awaited.
     _tts.setCompletionHandler(() {
-      if (mounted) {
+      if (!mounted) return;
+      if (_speaking && _speechChunkIndex + 1 < _speechChunks.length) {
+        _speechChunkIndex++;
+        _speakCurrentChunk();
+      } else {
         setState(() {
           _speaking = false;
           _paused = false;
           _spokenOffset = 0;
+          _speechChunks = [];
+          _speechChunkOffsets = [];
+          _speechChunkIndex = 0;
         });
       }
     });
@@ -189,27 +204,108 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
     if (mounted) setState(() => _pageNote = value);
   }
 
-  Future<void> _speak() async {
-    final text = widget.book.narrationText?.trim() ?? '';
-    if (text.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('لا يوجد نص صوتي معتمد لهذا الكتاب بعد.')));
-      return;
+  Future<String?> _getNarrationText() async {
+    final supplied = widget.book.narrationText?.trim() ?? '';
+    if (supplied.isNotEmpty) return supplied;
+
+    final file = widget.localPath == null ? null : File(widget.localPath!);
+    late final List<int> bytes;
+    if (file != null && await file.exists()) {
+      bytes = await file.readAsBytes();
+    } else {
+      final uri = Uri.tryParse(widget.book.pdfUrl);
+      if (uri == null || uri.scheme.toLowerCase() != 'https') {
+        throw const FormatException('رابط الكتاب غير آمن.');
+      }
+      final response = await http.get(uri);
+      if (response.statusCode != 200) {
+        throw const HttpException('تعذر تحميل ملف الكتاب لاستخراج النص.');
+      }
+      bytes = response.bodyBytes;
     }
+
+    if (bytes.length < 5 || String.fromCharCodes(bytes.take(5)) != '%PDF-') {
+      throw const FormatException('ملف الكتاب ليس PDF صالحاً.');
+    }
+    final document = PdfDocument(inputBytes: bytes);
+    try {
+      return PdfTextExtractor(document).extractText().trim();
+    } finally {
+      document.dispose();
+    }
+  }
+
+  void _prepareSpeechChunks(String text, int startOffset) {
+    _speechChunks = [];
+    _speechChunkOffsets = [];
+    var start = startOffset;
+    while (start < text.length) {
+      var end = (start + 2800).clamp(0, text.length);
+      if (end < text.length) {
+        final boundary = text.lastIndexOf(RegExp(r'[\s،؛.!؟]'), end);
+        if (boundary > start + 1000) end = boundary + 1;
+      }
+      final chunk = text.substring(start, end).trim();
+      if (chunk.isNotEmpty) {
+        _speechChunks.add(chunk);
+        _speechChunkOffsets.add(start);
+      }
+      start = end;
+      while (start < text.length && text[start].trim().isEmpty) {
+        start++;
+      }
+    }
+  }
+
+  Future<void> _speakCurrentChunk() async {
+    if (_speechChunkIndex >= _speechChunks.length) return;
+    _speechBaseOffset = _speechChunkOffsets[_speechChunkIndex];
+    await _tts.setSpeechRate(_speed);
+    await _tts.speak(_speechChunks[_speechChunkIndex]);
+  }
+
+  Future<void> _speak() async {
     if (_speaking && !_paused) {
       await _tts.pause();
       if (mounted) setState(() { _paused = true; _speaking = false; });
       return;
     }
-    final offset = _paused ? _spokenOffset.clamp(0, text.length).toInt() : 0;
-    _speechBaseOffset = offset;
-    final remaining = text.substring(offset);
-    if (remaining.isEmpty) {
-      _spokenOffset = 0;
+
+    String text;
+    if (_paused && _speechChunks.isNotEmpty) {
+      text = _cachedSpeechText ?? '';
+    } else {
+      if (mounted) setState(() => _extractingText = true);
+      try {
+        text = await _getNarrationText() ?? '';
+      } catch (error) {
+        if (mounted) {
+          setState(() => _extractingText = false);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('تعذر استخراج نص الكتاب: $error')),
+          );
+        }
+        return;
+      }
+      if (mounted) setState(() => _extractingText = false);
+      _cachedSpeechText = text;
+    }
+
+    if (text.trim().isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('لم يحتوِ ملف PDF على نص قابل للاستخراج.')),
+        );
+      }
       return;
     }
-    await _tts.setSpeechRate(_speed);
+
+    final offset = _paused ? _spokenOffset.clamp(0, text.length).toInt() : 0;
+    _prepareSpeechChunks(text, offset);
+    if (_speechChunks.isEmpty) return;
+    _speechChunkIndex = 0;
     if (mounted) setState(() { _speaking = true; _paused = false; });
-    await _tts.speak(remaining);
+    await _speakCurrentChunk();
   }
 
   Future<void> _stopSpeech() async {
@@ -259,7 +355,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
           ]),
           if (_pageNote.isNotEmpty) Container(width: double.infinity, margin: const EdgeInsets.only(bottom: 6), padding: const EdgeInsets.all(9), decoration: BoxDecoration(color: Theme.of(context).colorScheme.secondaryContainer, borderRadius: BorderRadius.circular(10)), child: Text('ملاحظتك: $_pageNote', maxLines: 2, overflow: TextOverflow.ellipsis)),
           Row(children: [
-            IconButton(onPressed: _speak, tooltip: _speaking ? 'إيقاف مؤقت' : (_paused ? 'استكمال القراءة' : 'قراءة صوتية'), icon: Icon(_speaking ? Icons.pause_circle : Icons.play_circle, size: 32)),
+            IconButton(onPressed: _extractingText ? null : _speak, tooltip: _speaking ? 'إيقاف مؤقت' : (_paused ? 'استكمال القراءة' : 'قراءة صوتية من الكتاب'), icon: _extractingText ? const SizedBox(width: 32, height: 32, child: CircularProgressIndicator(strokeWidth: 2)) : Icon(_speaking ? Icons.pause_circle : Icons.play_circle, size: 32)),
             const Text('السرعة'),
             Expanded(child: Slider(value: _speed, min: .25, max: .75, divisions: 5, onChanged: (v) async { setState(() => _speed = v); await _tts.setSpeechRate(v); })),
             IconButton(onPressed: _stopSpeech, tooltip: 'إيقاف', icon: const Icon(Icons.stop_circle_outlined)),
@@ -274,7 +370,7 @@ class _BookReaderScreenState extends State<BookReaderScreen> {
               label: Text(_loadingVoices ? 'جارٍ التحميل' : 'اختيار الصوت'),
             ),
           ]),
-          if ((widget.book.narrationText ?? '').isEmpty) const Text('تتوفر القراءة الصوتية عند إرفاق نص مطابق ومعتمد للكتاب.', style: TextStyle(fontSize: 11)),
+          if (_extractingText) const Padding(padding: EdgeInsets.only(top: 4), child: Text('جارٍ استخراج النص من ملف PDF...', style: TextStyle(fontSize: 11))),
         ]))),
       ]),
     );

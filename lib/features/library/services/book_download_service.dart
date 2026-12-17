@@ -44,7 +44,7 @@ class BookDownloadService {
     await folder.create(recursive: true);
     final safeId = book.id.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
     final qualitySuffix = option == null ? '' : '_${option.quality.name}';
-    final file = File('${folder.path}/${safeId}$qualitySuffix.pdf');
+    final file = File('${folder.path}/$safeId$qualitySuffix.pdf');
     await file.writeAsBytes(bytes, flush: true);
     return file;
   }
