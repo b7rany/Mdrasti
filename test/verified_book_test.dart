@@ -87,7 +87,7 @@ void main() {
   });
 
   test('rejects a quality with a zero or negative size', () {
-    final invalid = BookDownloadOption(
+    const invalid = BookDownloadOption(
       quality: BookFileQuality.original,
       downloadUrl: 'https://cdn.example.edu.ye/book.pdf',
       fileSizeBytes: 0,
