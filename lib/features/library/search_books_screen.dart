@@ -61,7 +61,7 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
         const SizedBox(height: 12),
         Row(children: [
           Expanded(child: DropdownButtonFormField<int?>(
-            value: _grade,
+            initialValue: _grade,
             decoration: const InputDecoration(labelText: 'الصف', border: OutlineInputBorder()),
             items: [
               const DropdownMenuItem<int?>(value: null, child: Text('كل الصفوف')),
@@ -71,7 +71,7 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
           )),
           const SizedBox(width: 10),
           Expanded(child: DropdownButtonFormField<String>(
-            value: _subject,
+            initialValue: _subject,
             decoration: const InputDecoration(labelText: 'المادة', border: OutlineInputBorder()),
             items: [
               const DropdownMenuItem(value: 'الكل', child: Text('كل المواد')),
