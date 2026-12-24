@@ -61,6 +61,11 @@ class VerifiedBook {
       (englishText?.trim().isNotEmpty ?? false) &&
       (arabicTranslation?.trim().isNotEmpty ?? false);
 
+  String get curriculumRegion => switch (curriculumType) {
+        BookCurriculumType.aden => 'عدن',
+        BookCurriculumType.shared => 'مشترك',
+      };
+
   bool get isVerified {
     final source = Uri.tryParse(sourceUrl);
     final pdf = Uri.tryParse(pdfUrl);
