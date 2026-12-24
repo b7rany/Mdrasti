@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/grade.dart';
+import '../library/aden_primary_screen.dart';
 import '../library/grade_screen.dart';
 import '../library/search_books_screen.dart';
 import '../library/download_manager_screen.dart';
@@ -99,6 +100,43 @@ class HomeScreen extends StatelessWidget {
             const SizedBox(height: 16),
             for (var i = 0; i < stages.length; i++)
               Padding(padding: const EdgeInsets.only(bottom: 12), child: _StageCard(stage: stages[i], index: i)),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(builder: (_) => const AdenPrimaryHomeScreen()),
+                ),
+                child: Padding(
+                  padding: const EdgeInsetsDirectional.fromSTEB(15, 16, 14, 16),
+                  child: Row(children: [
+                    Container(
+                      width: 54,
+                      height: 54,
+                      decoration: BoxDecoration(
+                        color: colors.tertiaryContainer,
+                        borderRadius: BorderRadius.circular(17),
+                      ),
+                      child: Icon(Icons.menu_book_rounded,
+                          color: colors.onTertiaryContainer, size: 29),
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('كتب منهج عدن - الابتدائي',
+                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 5),
+                        Text('روابط الصفوف الأول إلى السادس • تنزيل حسب الطلب',
+                            style: TextStyle(color: colors.onSurfaceVariant, fontSize: 12)),
+                      ],
+                    )),
+                    Icon(Icons.arrow_forward_ios_rounded,
+                        size: 16, color: colors.onSurfaceVariant),
+                  ]),
+                ),
+              ),
+            ),
             const SizedBox(height: 8),
             const Padding(
               padding: EdgeInsets.only(top: 12, bottom: 8),
