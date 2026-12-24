@@ -19,7 +19,9 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
   String _track = 'الكل';
 
   List<VerifiedBook> get _results => approvedBooks.where((book) {
-    if (!book.isVerified) return false;
+    if (!book.isVerified) {
+      return false;
+    }
     if (_grade != null && book.gradeNumber != _grade) return false;
     if (_grade == 12 && _track != 'الكل' &&
         book.track != null && book.track != _track) return false;
