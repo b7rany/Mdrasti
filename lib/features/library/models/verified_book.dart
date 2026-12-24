@@ -61,6 +61,11 @@ class VerifiedBook {
       (englishText?.trim().isNotEmpty ?? false) &&
       (arabicTranslation?.trim().isNotEmpty ?? false);
 
+  String get curriculumRegion => switch (curriculumType) {
+        BookCurriculumType.aden => 'عدن',
+        BookCurriculumType.shared => 'مشترك',
+      };
+
   bool get isVerified {
     final source = Uri.tryParse(sourceUrl);
     final pdf = Uri.tryParse(pdfUrl);
@@ -82,7 +87,7 @@ class VerifiedBook {
       uri.scheme.toLowerCase() == 'https' && uri.host.isNotEmpty;
 
   String get gradeDisplayName => gradeNumber == 12
-      ? 'الثالث الثانوي'
+      ? 'الثالث الثانوي${track == null ? '' : ' - $track'}'
       : 'الصف $gradeNumber';
 
   String get formattedSize => fileSizeBytes >= 1048576

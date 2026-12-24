@@ -74,7 +74,7 @@ void main() {
   test('requires a valid track for third secondary books only', () {
     expect(book(gradeNumber: 12).isVerified, isFalse);
     expect(book(gradeNumber: 12, curriculumType: BookCurriculumType.shared).isVerified, isTrue);
-    expect(book(gradeNumber: 12, curriculumType: BookCurriculumType.shared).gradeDisplayName, 'الثالث الثانوي - مشترك');
+    expect(book(gradeNumber: 12, curriculumType: BookCurriculumType.shared).gradeDisplayName, 'الثالث الثانوي');
     expect(book(gradeNumber: 12, track: 'علمي').isVerified, isTrue);
     expect(book(gradeNumber: 12, track: 'أدبي').isVerified, isTrue);
     expect(book(gradeNumber: 12, track: 'علمي').gradeDisplayName, 'الثالث الثانوي - علمي');

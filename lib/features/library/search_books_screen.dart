@@ -19,13 +19,23 @@ class _SearchBooksScreenState extends State<SearchBooksScreen> {
   String _track = 'الكل';
 
   List<VerifiedBook> get _results => approvedBooks.where((book) {
-    if (!book.isVerified) return false;
-    if (_grade != null && book.gradeNumber != _grade) return false;
+    if (!book.isVerified) {
+      return false;
+    }
+    if (_grade != null && book.gradeNumber != _grade) {
+      return false;
+    }
     if (_grade == 12 && _track != 'الكل' &&
-        book.track != null && book.track != _track) return false;
-    if (_subject != 'الكل' && book.subjectId != _subject) return false;
+        book.track != null && book.track != _track) {
+      return false;
+    }
+    if (_subject != 'الكل' && book.subjectId != _subject) {
+      return false;
+    }
     final q = _query.trim().toLowerCase();
-    if (q.isEmpty) return true;
+    if (q.isEmpty) {
+      return true;
+    }
     return book.title.toLowerCase().contains(q) ||
         book.sourceName.toLowerCase().contains(q) ||
         book.subjectId.toLowerCase().contains(q) ||
