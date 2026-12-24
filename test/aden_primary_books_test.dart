@@ -8,7 +8,7 @@ void main() {
       expect(adenPrimaryBooks.map((book) => book.grade).toSet(), {1, 2, 3, 4, 5, 6});
     });
 
-    test('has 52 working source entries from the source page', () {
+    test('contains the 52 linked entries after excluding the broken source link', () {
       expect(adenPrimaryBooks, hasLength(52));
     });
 
